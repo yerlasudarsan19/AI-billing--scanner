@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  
+  --color-bg-base: #0A0A0F;
+  --color-bg-surface: #13131A;
+  --color-bg-glass: rgba(255, 255, 255, 0.05);
+  --color-bg-glass-heavy: rgba(255, 255, 255, 0.08);
+  --color-accent-primary: #6C63FF;
+  --color-accent-teal: #00D4AA;
+  --color-accent-amber: #FFB347;
+  --color-accent-red: #FF5B5B;
+  --color-text-primary: #FFFFFF;
+  --color-text-secondary: rgba(255, 255, 255, 0.65);
+  --color-text-hint: rgba(255, 255, 255, 0.35);
+  --color-border-glass: rgba(255, 255, 255, 0.10);
+  --color-border-focus: rgba(108, 99, 255, 0.60);
+}
+
+@layer base {
+  body {
+    @apply bg-bg-base text-text-primary font-sans antialiased;
+    color-scheme: dark;
+  }
+}
+
+.glass-card {
+  @apply bg-bg-glass border border-border-glass rounded-2xl backdrop-blur-xl overflow-hidden shadow-lg;
+}

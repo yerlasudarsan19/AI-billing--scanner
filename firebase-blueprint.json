@@ -1,0 +1,136 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and preferences",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "currency": { "type": "string", "enum": ["INR", "USD", "EUR", "GBP"] },
+        "taxRegion": { "type": "string", "enum": ["GST", "VAT", "None"] },
+        "storeTypePreference": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email"]
+    },
+    "Bill": {
+      "title": "Bill",
+      "description": "A generated bill",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "storeName": { "type": "string" },
+        "storeLocation": { "type": "string" },
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/entities/BillItem" }
+        },
+        "subtotal": { "type": "number" },
+        "totalDiscount": { "type": "number" },
+        "totalTax": { "type": "number" },
+        "roundOff": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "currency": { "type": "string" },
+        "paymentMethod": { "type": "string", "enum": ["Cash", "UPI", "Card", "Other"] },
+        "status": { "type": "string", "enum": ["draft", "finalised", "void"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "finalisedAt": { "type": "string", "format": "date-time" },
+        "pdfUrl": { "type": "string" },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "required": ["id", "userId", "storeName", "items", "grandTotal", "status", "createdAt"]
+    },
+    "BillItem": {
+      "title": "BillItem",
+      "description": "An item in a bill",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "barcode": { "type": "string" },
+        "name": { "type": "string" },
+        "brand": { "type": "string" },
+        "category": { "type": "string" },
+        "unitPrice": { "type": "number" },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string" },
+        "taxRate": { "type": "number" },
+        "discount": { "type": "number" },
+        "discountType": { "type": "string", "enum": ["flat", "percent"] },
+        "imageUrl": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "required": ["id", "name", "unitPrice", "quantity"]
+    },
+    "ProductCache": {
+      "title": "ProductCache",
+      "description": "Global cache for resolved products",
+      "type": "object",
+      "properties": {
+        "barcode": { "type": "string" },
+        "name": { "type": "string" },
+        "brand": { "type": "string" },
+        "category": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "source": { "type": "string" }
+      },
+      "required": ["barcode", "name", "updatedAt"]
+    },
+    "CustomProduct": {
+      "title": "CustomProduct",
+      "description": "User's custom product override",
+      "type": "object",
+      "properties": {
+        "barcode": { "type": "string" },
+        "name": { "type": "string" },
+        "price": { "type": "number" },
+        "category": { "type": "string" },
+        "brand": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "userId": { "type": "string" }
+      },
+      "required": ["barcode", "name", "price", "userId"]
+    },
+    "AuditEvent": {
+      "title": "AuditEvent",
+      "description": "Audit log event",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string" },
+        "userId": { "type": "string" },
+        "action": { "type": "string" },
+        "resourceId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventId", "userId", "action", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "#/entities/User",
+      "description": "User profiles"
+    },
+    "/bills/{billId}": {
+      "schema": "#/entities/Bill",
+      "description": "Generated bills"
+    },
+    "/users/{userId}/custom_products/{barcode}": {
+      "schema": "#/entities/CustomProduct",
+      "description": "User's custom products"
+    },
+    "/products_cache/{barcode}": {
+      "schema": "#/entities/ProductCache",
+      "description": "Global product cache"
+    },
+    "/audit_logs/{userId}/events/{eventId}": {
+      "schema": "#/entities/AuditEvent",
+      "description": "User audit logs"
+    }
+  }
+}

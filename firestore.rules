@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+      
+      match /custom_products/{barcode} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+    
+    match /bills/{billId} {
+      allow read, write: if isAuthenticated() && request.auth.uid == resource.data.userId;
+      allow create: if isAuthenticated() && request.auth.uid == request.resource.data.userId;
+      allow delete: if isAuthenticated() && request.auth.uid == resource.data.userId && resource.data.status != 'void';
+    }
+    
+    match /products_cache/{barcode} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() 
+                   && request.resource.data.keys().hasOnly([
+                     'barcode', 'name', 'brand', 'category', 'imageUrl',
+                     'updatedAt', 'source'
+                   ]);
+    }
+    
+    match /audit_logs/{userId}/events/{eventId} {
+      allow create: if isOwner(userId);
+      allow read, update, delete: if false;
+    }
+  }
+}
